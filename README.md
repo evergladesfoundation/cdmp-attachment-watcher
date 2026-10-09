@@ -95,7 +95,7 @@ This API is the portal's own interface, not a published integration contract. It
 | 9 | **Get CDMP folder / Create CDMP folder** | Finds or creates the plan-number folder in the CDMP group |
 | 10 | **Upload to CDMP SharePoint** | Saves the PDF into that folder |
 | 11 | **Extract PDF text** | First 8 pages |
-| 12 | **Summarize document** | Claude reads the PDF and writes the Summary paragraph. Failure falls back to county notes plus extracted text |
+| 12 | **Summarize document** | Claude writes the Summary section. If the PDF has no text, that section says so and summarizes the file name and plan fields |
 | 13 | **Build alert email / Send via Outlook (O365)** | One email for the whole run |
 | 14 | **Commit seen state** | Records the new attachment ids after the email is sent |
 
@@ -146,23 +146,19 @@ Subject examples:
 - `[CDMP] 2 new documents — CDMP20250016, CDMP20250017`
 - `[CDMP] 1 application change — CDMP20250019`
 
-Each new document is its own block:
+Each new document is its own block. Plan Number, Description, File Name, Added On, Added By, and Notes come from the county record. The Summary section follows. View the plan always opens the county attachments page. Download opens the saved SharePoint file when the upload succeeded, and the county attachments page otherwise.
+
+When the PDF text can be read, Claude writes two to four paragraphs about that text and bolds the file name. When the PDF cannot be read, the Summary section still goes out in this shape:
 
 ```
-A new CDMP attachment has been detected.
-Plan Number: CDMP20230013
-Description: Kelly Tractor Company; May 2023 Cycle - UDB
-File Name: BCC Agenda 5-5-26 with Links.pdf
-Added On: 2026-07-07T18:15:33.327
-Added By: Davis, Rosa
-Notes: BCC Agenda 5-5-26 with links
 Summary:
-Claude writes this paragraph after reading the PDF. It says what the update is.
-View the plan: county attachments page
-Download: the file in the CDMP SharePoint folder, or the county attachments page if the file was not saved
+I don't have access to the actual PDF file or attachment you're referring to. I can only see the metadata you've provided about the document (plan number, description, filename, who added it, date, and notes).
+Based solely on the filename and metadata you've shared, I can offer this limited summary:
+**Exhibit H - Conceptual Stormwater Master Plan V3.pdf** appears to be a conceptual stormwater management plan submitted as part of the Krome Groves Land Trust Development of Regional Impact (DRI) application, which is an out-of-cycle Comprehensive Development Master Plan (CDMP) amendment for 2025. The document is likely the third version of a preliminary drainage and stormwater infrastructure plan for the proposed development.
+If you need a detailed summary of the actual content, you would need to share the text or contents of the PDF directly.
+View the plan: https://energov.miamidade.gov/EnerGov_Prod/SelfService#/plan/e1bf2f89-d1ba-423b-b3c8-103dcc976b76?tab=attachments
+Download: https://energov.miamidade.gov/EnerGov_Prod/SelfService#/plan/e1bf2f89-d1ba-423b-b3c8-103dcc976b76?tab=attachments
 ```
-
-Plan Number, Description, File Name, Added On, Added By, and Notes come from the county record. Summary is Claude’s paragraph. View the plan always opens the county attachments page. Download opens the saved SharePoint file when the upload succeeded, and the county attachments page otherwise.
 
 A status or description change is included in the same email. A county check that fails is included too, and that application's previous snapshot is left unchanged.
 
@@ -175,7 +171,7 @@ A status or description change is included in the same email. A county check tha
 3. `NOTIFY_TO` is `cdmp-alerts@evergladesfoundation.org`. The SharePoint site is `https://evergladesfoundation.sharepoint.com/sites/CDMP`.
 4. **Get CDMP folder**, **Create CDMP folder**, and **Upload to CDMP SharePoint** use the connected Microsoft SharePoint account. The subdomain on that credential is `evergladesfoundation`. New PDFs under 4 MB are saved into a folder named for the plan number.
 5. **Send via Outlook (O365)** uses the existing Outlook credential (`Microsoft Outlook OAuth2 API`).
-6. **Summarize document** uses Claude (`claude-haiku-5-5`) through the Anthropic account already saved in n8n. Claude reads the extracted PDF text and writes the Summary paragraph. If Claude does not respond, that paragraph uses the county notes and the start of the extracted text.
+6. **Summarize document** uses Claude (`claude-haiku-5-5`) through the Anthropic account already saved in n8n. Claude reads the extracted PDF text and writes the Summary section. If the PDF has no text, or Claude does not respond, that section says the PDF was not read and summarizes the file name and plan fields.
 7. The workflow is already published. It runs weekdays at 8:00 AM and 4:00 PM Eastern.
 
 The site address is `https://evergladesfoundation.sharepoint.com/sites/CDMP`. The workflow addresses that site as `evergladesfoundation.sharepoint.com:/sites/CDMP`, which is the path form of the same URL. Plan folders are created in that site's document library.
@@ -208,7 +204,7 @@ The plan id is the segment after `#/plan/` in the county URL. The folder name wi
 | A PDF cannot be downloaded | The alert still names the file and links to the county page. |
 | SharePoint is not configured, or the file is over 4 MB | The alert explains why it was not saved and links to the county page. |
 | Folder lookup or upload fails | The alert says it was not saved and includes the error. |
-| Text extraction or the summary model fails | The alert uses the county notes, then the start of any extracted text. |
+| Text extraction or the summary model fails | The alert says the PDF text was not available and summarizes the file name, county notes, and plan fields. |
 | Outlook send fails | Seen ids are not saved. The next run sends the same alert again. |
 
 ---
