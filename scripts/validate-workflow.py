@@ -54,6 +54,24 @@ def main() -> int:
     if missing_plans:
         print("missing plans: " + ", ".join(missing_plans), file=sys.stderr)
         return 1
+    email = next(node for node in nodes if node.get("name") == "Build alert email")
+    email_code = email.get("parameters", {}).get("jsCode", "")
+    summary_markers = [
+        "Summary:",
+        "I don't have access to the actual PDF",
+        "Based solely on the filename and metadata",
+        "Keep summary only",
+        "function summaryHtml",
+    ]
+    missing_markers = [marker for marker in summary_markers if marker not in email_code]
+    if missing_markers:
+        print("email summary section missing: " + ", ".join(missing_markers), file=sys.stderr)
+        return 1
+    summarize = next(node for node in nodes if node.get("name") == "Summarize document")
+    system = summarize.get("parameters", {}).get("options", {}).get("system", "")
+    if "limited summary" not in system:
+        print("summary model instructions do not describe the limited summary", file=sys.stderr)
+        return 1
     print(f"{data.get('name')} — {len(nodes)} nodes, {len(REQUIRED_PLANS)} plans")
     return 0
 

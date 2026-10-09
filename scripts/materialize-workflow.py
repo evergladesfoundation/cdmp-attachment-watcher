@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "workflows" / "cdmp-attachment-watcher.json"
 PARTS = sorted((ROOT / "workflows" / "source").glob("slice-*.b64"))
-EXPECTED_SHA256 = "c32c0c792f51cc163160275ab9873179bff66a0ce565059c899970720838861a"
+EXPECTED_SHA256 = "18635c0cf2691bb4ef10d5ccbcd3c3cb2183937d79860317296662b57a9d5012"
 
 
 def sha256(data: bytes) -> str:
