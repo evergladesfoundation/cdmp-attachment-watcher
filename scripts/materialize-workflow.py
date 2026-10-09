@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "workflows" / "cdmp-attachment-watcher.json"
-PARTS = sorted((ROOT / "workflows" / "source").glob("part-*.b64"))
+PARTS = sorted((ROOT / "workflows" / "source").glob("slice-*.b64"))
 EXPECTED_SHA256 = "c32c0c792f51cc163160275ab9873179bff66a0ce565059c899970720838861a"
 
 
@@ -19,7 +19,7 @@ def sha256(data: bytes) -> str:
 
 def rebuild() -> bytes:
     if not PARTS:
-        print("missing workflows/source/part-*.b64", file=sys.stderr)
+        print("missing workflows/source/slice-*.b64", file=sys.stderr)
         raise SystemExit(1)
     payload = "".join(path.read_text().strip() for path in PARTS)
     try:
