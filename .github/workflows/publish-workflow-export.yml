@@ -1,0 +1,34 @@
+name: Publish workflow export
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "workflows/source/**"
+      - "scripts/materialize-workflow.py"
+      - ".github/workflows/publish-workflow-export.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and check the n8n export
+        run: |
+          python3 scripts/materialize-workflow.py
+          python3 scripts/validate-workflow.py
+      - name: Commit the importable workflow
+        run: |
+          git add workflows/cdmp-attachment-watcher.json
+          if git diff --cached --quiet; then
+            echo "workflow export already published"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish the n8n workflow export"
+          git push

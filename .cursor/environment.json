@@ -1,0 +1,4 @@
+{
+  "name": "CDMP Attachment Watcher",
+  "install": "python3 scripts/materialize-workflow.py && python3 scripts/validate-workflow.py"
+}
