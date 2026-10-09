@@ -1,12 +1,7 @@
 name: Publish workflow export
 
+# Automatic runs are off. Start this from the Actions tab when a publish is needed.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "workflows/source/**"
-      - "scripts/materialize-workflow.py"
-      - ".github/workflows/publish-workflow-export.yml"
   workflow_dispatch:
 
 permissions:
