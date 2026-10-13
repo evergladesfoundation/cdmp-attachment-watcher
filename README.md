@@ -98,6 +98,11 @@ This API is the portal's own interface, not a published integration contract. It
 | 12 | **Summarize document** | Claude writes the Summary section. If the PDF has no text, that section says so and summarizes the file name and plan fields |
 | 13 | **Build alert email / Send via Outlook (O365)** | One email for the whole run |
 | 14 | **Commit seen state** | Records the new attachment ids after the email is sent |
+| 15 | **Time saved: checked applications** | Records 2 minutes for each application whose county record was checked |
+| 16 | **Time saved: filed a document** | Records 15 minutes for each new PDF that was downloaded and summarized |
+| 17 | **Time saved: sent a change alert** | Records 5 minutes when the email has no new PDF |
+
+A failed execution does not send that digest. n8n then runs **CDMP Application Watcher — Error Notification**, which emails the same recipient.
 
 ---
 
@@ -173,6 +178,8 @@ A status or description change is included in the same email. A county check tha
 5. **Send via Outlook (O365)** uses the existing Outlook credential (`Microsoft Outlook OAuth2 API`).
 6. **Summarize document** uses Claude (`claude-haiku-5-5`) through the Anthropic account already saved in n8n. Claude reads the extracted PDF text and writes the Summary section. If the PDF has no text, or Claude does not respond, that section says the PDF was not read and summarizes the file name and plan fields.
 7. The workflow is already published. It runs weekdays at 8:00 AM and 4:00 PM Eastern.
+8. **Estimated time saved** is Dynamic. Insights adds the three Track Time Saved nodes the run reaches.
+9. **Error Workflow** is **CDMP Application Watcher — Error Notification**. On `evergladesfoundation.app.n8n.cloud` the watcher already points at that workflow. On a new instance, import `workflows/cdmp-error-notification.json` first, then select it in the watcher's Error Workflow setting. The export stores the id from the current instance.
 
 The site address is `https://evergladesfoundation.sharepoint.com/sites/CDMP`. The workflow addresses that site as `evergladesfoundation.sharepoint.com:/sites/CDMP`, which is the path form of the same URL. Plan folders are created in that site's document library.
 
@@ -195,6 +202,26 @@ Add one object to the `PLANS` array in **Define watched plans**:
 The plan id is the segment after `#/plan/` in the county URL. The folder name will be the plan number. The first run that includes the new id seeds existing files and does not download them.
 
 ---
+
+## Error Notification
+
+County failures for a single application stay in the regular alert. The other applications are still checked.
+
+If the execution itself stops — Outlook rejects the message, a node throws, or the schedule cannot start — n8n runs `workflows/cdmp-error-notification.json`. That workflow emails `cdmp-alerts@evergladesfoundation.org` with the workflow name, the node that stopped, the error message, and a link to the execution when n8n saved one.
+
+Seen attachment ids are written only after Outlook accepts the alert. When the failure happens before that step, the next weekday run sends the same alert again.
+
+## Time Saved
+
+The watcher's estimated time saved is Dynamic. n8n sums the Track Time Saved nodes a production run actually reaches and shows the total in Insights. Manual runs are not included. The error notification workflow does not add time saved.
+
+| What the run did | Minutes recorded |
+|------------------|------------------|
+| Each application checked on the county portal | 2 |
+| Each new PDF downloaded and summarized | 15 |
+| A setup, status, or county-check email with no new PDF | 5 |
+
+A quiet run of the seven applications records 14 minutes. A run that files two new PDFs records 44 minutes. These numbers estimate the manual portal check, filing, and summary. Edit the minutes on the node to change them. Adding an application adds 2 minutes, because the check is counted once per application.
 
 ## Failure Behavior
 
