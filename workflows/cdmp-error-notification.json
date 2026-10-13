@@ -1,0 +1,90 @@
+{
+  "name": "CDMP Application Watcher \u2014 Error Notification",
+  "nodes": [
+    {
+      "id": "f22d0be1-dfc5-46b9-b500-20cfad0ae14c",
+      "name": "Error Trigger",
+      "notes": "Runs when the CDMP weekday watcher fails.",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c1a53ab5-60ea-4d6a-872c-e36bff427f82",
+      "name": "Build error email",
+      "notes": "Sends to cdmp-alerts@evergladesfoundation.org.",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const NOTIFY_TO = 'cdmp-alerts@evergladesfoundation.org';\n\nfunction escHtml(value) {\n  return String(value == null ? '' : value)\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;')\n    .replace(/'/g, '&#39;');\n}\n\nconst item = $input.first().json || {};\nconst execution = item.execution || {};\nconst trigger = item.trigger || {};\nconst workflow = item.workflow || {};\nconst error = execution.error || trigger.error || {};\nconst cause = error.cause || {};\nconst message = error.message || cause.message || 'The workflow failed before it could report a message.';\nconst lastNode = execution.lastNodeExecuted || (error.node && error.node.name) || 'the trigger';\nconst executionUrl = execution.url || '';\nconst executionId = execution.id ? String(execution.id) : '';\nconst workflowName = workflow.name || 'CDMP Application Watcher \u2014 Weekday Digest';\n\nconst subject = '[CDMP] Watcher failed \u2014 ' + lastNode;\nconst link = executionUrl\n  ? '<p style=\"margin:16px 0 0;\"><a href=\"' + escHtml(executionUrl) + '\" style=\"color:#0a2a1f;\">Open the failed execution</a></p>'\n  : '';\nconst idLine = executionId\n  ? '<p style=\"margin:16px 0 0;font-size:12px;color:#5c6570;\">Execution ' + escHtml(executionId) + '</p>'\n  : '';\n\nconst html = `<!DOCTYPE html>\n<html><body style=\"margin:0;padding:0;background:#f3f0e8;font-family:Arial,sans-serif;\">\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f3f0e8;padding:30px 0;\">\n  <tr><td align=\"center\">\n    <table width=\"640\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:640px;background:#ffffff;border-radius:10px;overflow:hidden;\">\n      <tr><td style=\"background:#0a2a1f;padding:28px 32px;\">\n        <div style=\"font-family:Arial,sans-serif;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:#e7b3a8;\">CDMP watcher \u00b7 error</div>\n        <div style=\"font-family:Georgia,'Times New Roman',serif;font-size:26px;color:#e8dcc8;font-weight:700;margin-top:8px;\">The weekday run failed</div>\n      </td></tr>\n      <tr><td style=\"padding:28px 32px;font-family:Arial,sans-serif;font-size:14px;color:#1a1a1a;line-height:1.55;\">\n        <p style=\"margin:0 0 12px;\">${escHtml(workflowName)} stopped at <strong>${escHtml(lastNode)}</strong>.</p>\n        <p style=\"margin:0 0 12px;\">${escHtml(message)}</p>\n        <p style=\"margin:0;\">Seen attachment ids are written only after Outlook accepts the alert. If this failure happened before that step, the next weekday run sends the same alert again.</p>\n        ${link}\n        ${idLine}\n      </td></tr>\n    </table>\n  </td></tr>\n</table>\n</body></html>`;\n\nreturn [{ json: { to: NOTIFY_TO, subject, html } }];\n"
+      }
+    },
+    {
+      "id": "f8bf60ed-3bd4-412d-95d2-4cb2e84fbade",
+      "name": "Send error email",
+      "notes": "Sends to cdmp-alerts@evergladesfoundation.org.",
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "position": [
+        560,
+        0
+      ],
+      "parameters": {
+        "toRecipients": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "bodyContent": "={{ $json.html }}",
+        "additionalFields": {
+          "bodyContentType": "html"
+        }
+      },
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "Hi0CRrq7hl2bCVKL",
+          "name": "Microsoft Outlook OAuth2 API"
+        }
+      },
+      "webhookId": "d6d01f67-9afc-4bc4-ae01-48bcbc353476"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build error email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build error email": {
+      "main": [
+        [
+          {
+            "node": "Send error email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

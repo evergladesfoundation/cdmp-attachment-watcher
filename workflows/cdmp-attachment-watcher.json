@@ -63,7 +63,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        840,
+        1120,
         0
       ],
       "notes": "First sight of an application records existing files and does not download them. Seen ids are saved only after the alert email is sent."
@@ -97,7 +97,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1120,
+        1400,
         0
       ]
     },
@@ -110,7 +110,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1400,
+        1680,
         180
       ],
       "notes": "No email when nothing changed."
@@ -144,7 +144,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1400,
+        1680,
         0
       ]
     },
@@ -157,7 +157,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1680,
+        1960,
         -120
       ]
     },
@@ -171,7 +171,7 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        1960,
+        2240,
         -120
       ],
       "notes": "Downloads and uploads one PDF at a time."
@@ -185,7 +185,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2240,
+        2520,
         -120
       ],
       "notes": "Downloads the county file in 1 MB chunks. Files over 40 MB are reported but not downloaded. Files over 4 MB are summarized but not uploaded."
@@ -219,7 +219,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2520,
+        2800,
         -120
       ]
     },
@@ -245,7 +245,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2800,
+        3080,
         -280
       ],
       "notes": "Looks up the plan-number folder in the CDMP group document library.",
@@ -267,7 +267,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3080,
+        3360,
         -280
       ]
     },
@@ -300,7 +300,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3360,
+        3640,
         -280
       ]
     },
@@ -333,7 +333,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3640,
+        3920,
         -400
       ]
     },
@@ -363,7 +363,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3920,
+        4200,
         -520
       ],
       "notes": "Creates the plan-number folder in the CDMP group when it does not exist yet.",
@@ -385,7 +385,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4200,
+        4480,
         -520
       ]
     },
@@ -418,7 +418,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4480,
+        4760,
         -520
       ]
     },
@@ -444,7 +444,7 @@
       "type": "n8n-nodes-base.microsoftSharePoint",
       "typeVersion": 1,
       "position": [
-        4760,
+        5040,
         -320
       ],
       "notes": "Uploads into the private Microsoft 365 group CDMP, in the folder named for the plan number. Simple upload supports files under 4 MB.",
@@ -469,7 +469,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5040,
+        5320,
         -120
       ],
       "notes": "Puts the application details back on the item after SharePoint replaces them, and keeps the PDF for the summary."
@@ -489,7 +489,7 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.1,
       "position": [
-        5320,
+        5600,
         -120
       ],
       "notes": "Reads the first 8 pages. A scanned PDF with no text still produces an alert from the county notes.",
@@ -505,7 +505,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5600,
+        5880,
         -120
       ]
     },
@@ -539,7 +539,7 @@
       "type": "@n8n/n8n-nodes-langchain.anthropic",
       "typeVersion": 1,
       "position": [
-        5880,
+        6160,
         -120
       ],
       "notes": "Summarizes with Claude. If the PDF has no text, the summary says so and uses the file name and plan fields. If Claude does not respond, the email uses that same limited summary.",
@@ -561,7 +561,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6160,
+        6440,
         -120
       ]
     },
@@ -574,7 +574,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6440,
+        6720,
         40
       ]
     },
@@ -592,7 +592,7 @@
       "type": "n8n-nodes-base.microsoftOutlook",
       "typeVersion": 2,
       "position": [
-        6720,
+        7000,
         40
       ],
       "notes": "Sends to cdmp-alerts@evergladesfoundation.org. Recipient is set in Define watched plans.",
@@ -615,10 +615,55 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7000,
+        7280,
         40
       ],
       "notes": "Saves seen attachment ids only after the email is sent, so a failed send is tried again next run."
+    },
+    {
+      "id": "4e45571d-3029-4848-b171-2f5219d5bdeb",
+      "name": "Time saved: checked applications",
+      "notes": "2 minutes for each application checked on the county portal.",
+      "type": "n8n-nodes-base.timeSaved",
+      "typeVersion": 1,
+      "position": [
+        840,
+        0
+      ],
+      "parameters": {
+        "mode": "perItem",
+        "minutesSaved": 2
+      }
+    },
+    {
+      "id": "aad3e764-a482-458a-985e-4d95c84167b3",
+      "name": "Time saved: filed a document",
+      "notes": "15 minutes to download, file, and summarize one new county PDF.",
+      "type": "n8n-nodes-base.timeSaved",
+      "typeVersion": 1,
+      "position": [
+        6720,
+        -200
+      ],
+      "parameters": {
+        "mode": "once",
+        "minutesSaved": 15
+      }
+    },
+    {
+      "id": "09fad9b2-8852-43e7-b562-0eb9d9089619",
+      "name": "Time saved: sent a change alert",
+      "notes": "5 minutes to send a setup, status, or county-check alert that has no new PDF.",
+      "type": "n8n-nodes-base.timeSaved",
+      "typeVersion": 1,
+      "position": [
+        1960,
+        220
+      ],
+      "parameters": {
+        "mode": "once",
+        "minutesSaved": 5
+      }
     }
   ],
   "connections": {
@@ -648,7 +693,7 @@
       "main": [
         [
           {
-            "node": "Dedupe (static data)",
+            "node": "Time saved: checked applications",
             "type": "main",
             "index": 0
           }
@@ -695,7 +740,7 @@
         ],
         [
           {
-            "node": "Build alert email",
+            "node": "Time saved: sent a change alert",
             "type": "main",
             "index": 0
           }
@@ -917,7 +962,7 @@
       "main": [
         [
           {
-            "node": "Loop one document",
+            "node": "Time saved: filed a document",
             "type": "main",
             "index": 0
           }
@@ -945,12 +990,48 @@
           }
         ]
       ]
+    },
+    "Time saved: checked applications": {
+      "main": [
+        [
+          {
+            "node": "Dedupe (static data)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Time saved: filed a document": {
+      "main": [
+        [
+          {
+            "node": "Loop one document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Time saved: sent a change alert": {
+      "main": [
+        [
+          {
+            "node": "Build alert email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "timezone": "America/New_York"
+    "timezone": "America/New_York",
+    "callerPolicy": "workflowsFromSameOwner",
+    "timeSavedMode": "dynamic",
+    "errorWorkflow": "jbFkyBYy03DhWsj5"
   },
   "meta": {
     "templateCredsSetupCompleted": false
